@@ -1,0 +1,452 @@
+/*
+ * estilo.css — a aparência do site
+ *
+ * O arquivo segue a ordem da página, de cima para baixo:
+ *   1. Fontes e cores (temas)     5. Cards, busca e abas
+ *   2. Regras gerais              6. Carrossel e comparação
+ *   3. Botões e caixas            7. Formulários e conta
+ *   4. Cabeçalho e início (3D)    8. Rodapé, janela e aviso
+ *                                 9. Celular e animações
+ *
+ * Ideia principal: as cores ficam em VARIÁVEIS (--fundo, --texto...).
+ * Para trocar de tema, o JavaScript muda data-tema no <html> e as
+ * variáveis passam a valer outras cores.
+ */
+
+/* ========== 1. FONTES E CORES ========== */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../fonts/cormorant-garamond-latin-500-normal.woff2');
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-latin-400-normal.woff2');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-latin-600-normal.woff2');
+  font-weight: 600;
+}
+
+/* Tema escuro (padrão): cores e contrastes da Parte A do documento */
+:root {
+  --fundo: #07111f;
+  --superficie: #132133; /* caixas: cards, formulários, painéis */
+  --texto: #f5f3ed;
+  --texto-2: #b8c4d3; /* texto secundário */
+  --destaque: #d9b878; /* dourado: links, botões, foco */
+  --texto-botao: #07111f;
+  --borda: rgba(245, 243, 237, 0.18);
+  --erro: #ff9b8a;
+  --sucesso: #8fd6a8;
+}
+
+/* Tema claro: as mesmas variáveis com outros valores */
+:root[data-tema='claro'] {
+  --fundo: #f6f7fa;
+  --superficie: #ffffff;
+  --texto: #142033;
+  --texto-2: #435269;
+  --destaque: #825a24;
+  --texto-botao: #ffffff;
+  --borda: rgba(20, 32, 51, 0.2);
+  --erro: #b3261e;
+  --sucesso: #1e6b3a;
+}
+
+/* Tamanho do texto (painel de acessibilidade). Tudo usa "rem", então cresce junto. */
+:root[data-fonte='media'] { font-size: 112.5%; }
+:root[data-fonte='grande'] { font-size: 125%; }
+
+/* ========== 2. REGRAS GERAIS ========== */
+* { box-sizing: border-box; } /* largura inclui borda e espaçamento interno */
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: 'Space Grotesk', sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  line-height: 1.1;
+  margin: 0 0 0.5rem;
+}
+
+p { margin: 0 0 1rem; }
+a { color: var(--destaque); }
+img { display: block; max-width: 100%; height: auto; } /* height:auto mantém a proporção da imagem */
+[hidden] { display: none !important; } /* "hidden" sempre esconde, mesmo com outras regras */
+
+/* Foco do teclado bem visível (acessibilidade) */
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 3px; }
+
+/* Texto só para leitores de tela (some da tela, mas é lido) */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.icones { display: none; }
+svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.sobretitulo { color: var(--destaque); font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; }
+.dica { color: var(--texto-2); font-size: 0.85rem; }
+
+/* "Pular para o conteúdo": escondido no topo até receber o foco */
+.pular { position: absolute; top: -4rem; left: 1rem; padding: 0.6rem 1rem; background: var(--destaque); color: var(--texto-botao); }
+.pular:focus { top: 1rem; z-index: 100; }
+
+/* ========== 3. BOTÕES E CAIXAS ========== */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem; /* 44 px: área de toque confortável */
+  padding: 0.6rem 1.3rem;
+  border: 1px solid transparent;
+  border-radius: 999px; /* formato de pílula */
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.botao-principal { background: var(--destaque); color: var(--texto-botao); }
+.botao-contorno { background: none; color: var(--texto); border-color: var(--borda); }
+.botao-texto { background: none; color: var(--destaque); }
+.botao:hover { opacity: 0.85; }
+.botao[aria-pressed='true'] svg { fill: currentColor; } /* estrela cheia = salvo */
+
+/* Botão redondo só com ícone */
+.botao-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+.botao-icone:hover { border-color: var(--destaque); color: var(--destaque); }
+
+/* Todas as "caixas" do site compartilham a mesma aparência */
+.destaque, .card, .conta-caixa, .formulario-largo, .painel-acessibilidade, .dialogo, .vazio {
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+/* Etiqueta com o tipo do planeta ("Rochoso") */
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+/* Lista de dados (Diâmetro / Do Sol / Ano) em 3 colunas */
+.dados-rapidos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; }
+.dados-rapidos dt { color: var(--texto-2); font-size: 0.72rem; text-transform: uppercase; }
+.dados-rapidos dd { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; }
+
+/* ========== 4. CABEÇALHO E INÍCIO ========== */
+.topo {
+  position: sticky; /* fica preso no topo ao rolar */
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.75rem 3rem;
+  background: var(--fundo);
+  border-bottom: 1px solid var(--borda);
+}
+.marca { color: var(--texto); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.35em; text-decoration: none; margin: 0; }
+.marca span { color: var(--destaque); }
+
+.menu ul { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.menu a { display: block; padding: 0.5rem 0.8rem; color: var(--texto-2); text-decoration: none; }
+.menu a:hover { color: var(--texto); }
+.menu a[aria-current='true'] { color: var(--texto); border-bottom: 2px solid var(--destaque); } /* seção atual */
+
+.topo-acoes { display: flex; gap: 0.5rem; margin-left: auto; }
+.menu-botao { display: none; } /* só aparece no celular */
+
+/* Ícone do botão de tema: sol no escuro, lua no claro */
+:root[data-tema='claro'] .so-escuro,
+:root:not([data-tema='claro']) .so-claro { display: none; }
+
+.painel-acessibilidade { position: absolute; top: 100%; right: 3rem; width: 20rem; }
+.painel-acessibilidade fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.grupo-botoes { display: flex; gap: 0.4rem; }
+.grupo-botoes button { flex: 1; min-height: 2.5rem; border: 1px solid var(--borda); border-radius: 8px; background: none; color: var(--texto); font-weight: 600; cursor: pointer; }
+.grupo-botoes button[aria-pressed='true'] { background: var(--destaque); color: var(--texto-botao); }
+.interruptor { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; cursor: pointer; }
+
+/* Seção inicial: GRID com duas colunas (texto | 3D) e os destinos embaixo */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  grid-template-areas:
+    'texto cena'
+    'destinos destinos';
+  gap: 1.5rem 4rem;
+  padding: 2.5rem 3rem 2rem;
+}
+.hero-texto { grid-area: texto; align-self: center; }
+.hero-cena { grid-area: cena; }
+.destinos { grid-area: destinos; }
+
+.hero h1 { font-size: clamp(3rem, 7vw, 5.5rem); } /* clamp: cresce com a tela, entre 3 e 5,5 rem */
+.hero-intro { color: var(--texto-2); }
+.hero-botoes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2rem; }
+
+.destaque { border-left: 4px solid var(--cor-planeta, var(--destaque)); } /* cor do planeta (definida pelo JS) */
+.destaque h2 { font-size: 2.4rem; }
+.destaque-rotulo { color: var(--texto-2); font-size: 0.75rem; text-transform: uppercase; margin: 0; }
+
+/* A "janela" do 3D é sempre escura, nos dois temas */
+.cena {
+  position: relative;
+  height: 34rem;
+  border-radius: 24px;
+  overflow: hidden;
+  background: radial-gradient(circle, #0c1a30, #03070e 70%);
+  cursor: grab;
+}
+.cena canvas { width: 100%; height: 100%; display: block; }
+/* imagem (modo sem 3D) e mensagem ficam por cima do canvas */
+.cena-imagem { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
+.cena-estado {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  background: rgba(7, 17, 31, 0.85);
+  color: #f5f3ed;
+  text-align: center;
+}
+.cena-estado:empty { display: none; }
+
+.controles { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.controles-posicao { min-width: 3rem; text-align: center; color: var(--texto-2); }
+.controles-separador { width: 1px; height: 1.75rem; background: var(--borda); }
+.controles-dica { text-align: center; margin: 0.5rem 0 0; }
+
+.destinos ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; padding: 0; list-style: none; }
+.destinos button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem 0.4rem 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto-2);
+  font: inherit;
+  cursor: pointer;
+}
+.destinos img { width: 1.7rem; height: 1.7rem; }
+/* planeta selecionado: borda dourada + negrito (não depende só da cor) */
+.destinos button[aria-current='true'] { border: 2px solid var(--destaque); color: var(--texto); font-weight: 600; }
+.progresso { text-align: center; color: var(--texto-2); font-size: 0.85rem; }
+
+/* ========== 5. SEÇÕES, CARDS, BUSCA E ABAS ========== */
+.secao { max-width: 78rem; margin: 0 auto; padding: 5rem 3rem; }
+.secao-cabecalho { max-width: 44rem; margin-bottom: 2rem; }
+.secao-cabecalho h2 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
+.secao-cabecalho p:last-child { color: var(--texto-2); }
+
+.filtros { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
+label { display: block; font-size: 0.9rem; margin-bottom: 0.35rem; }
+.campo-busca-caixa {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 22rem;
+  max-width: 100%;
+  padding: 0 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+}
+.campo-busca-caixa input { flex: 1; min-height: 2.75rem; border: 0; background: none; color: var(--texto); font: inherit; outline: none; }
+
+/* Abas: a ativa tem traço dourado e negrito */
+.abas { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--borda); }
+.abas button { padding: 0.7rem 1rem; border: 0; background: none; color: var(--texto-2); font: inherit; cursor: pointer; }
+.abas button[aria-selected='true'] { color: var(--texto); font-weight: 600; border-bottom: 2px solid var(--destaque); }
+
+.resultado-busca { color: var(--texto-2); font-size: 0.85rem; margin-top: 1rem; }
+
+/* Grade de cards: quantas colunas couberem, cada uma com no mínimo 16rem */
+.grade-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.25rem; padding: 0; list-style: none; }
+.card { display: flex; flex-direction: column; height: 100%; border-top: 4px solid var(--cor-planeta); }
+.card:hover { border-color: var(--destaque); }
+.card-imagem { width: 70%; margin: 0 auto 1rem; border-radius: 50%; background: #03070e; }
+.card h3 { font-size: 1.9rem; }
+.card .etiqueta { align-self: flex-start; margin-bottom: 0.75rem; }
+.card-curiosidade { color: var(--texto-2); font-size: 0.88rem; }
+.card-botoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; } /* margin-top:auto empurra os botões para baixo */
+
+.vazio { text-align: center; }
+
+/* ========== 6. CARROSSEL E COMPARAÇÃO ========== */
+/* Os slides ficam lado a lado num "trilho"; o JS move o trilho para trocar o slide */
+.carrossel-janela { overflow: hidden; border-radius: 24px; background: #03070e; }
+.carrossel-trilho { display: flex; margin: 0; padding: 0; list-style: none; transition: transform 0.6s; }
+.slide { flex: 0 0 100%; position: relative; }
+.slide figure { margin: 0; }
+.slide img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+/* legenda com fundo escuro: contraste garantido sobre a imagem */
+.slide figcaption {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  max-width: 32rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: rgba(7, 17, 31, 0.88);
+  color: #f5f3ed;
+}
+.slide figcaption p { margin: 0; }
+
+.carrossel-controles { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.carrossel-pontos { display: flex; gap: 0.5rem; }
+.carrossel-pontos button { width: 0.8rem; height: 0.8rem; padding: 0; border: 2px solid var(--texto-2); border-radius: 999px; background: none; cursor: pointer; }
+.carrossel-pontos button[aria-current='true'] { width: 1.8rem; background: var(--destaque); border-color: var(--destaque); }
+/* botão de pausa troca o ícone conforme o estado */
+#carrossel-pausa .icone-play,
+#carrossel-pausa[aria-pressed='true'] .icone-pausa { display: none; }
+#carrossel-pausa[aria-pressed='true'] .icone-play { display: block; }
+
+.comparar-form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
+.comparar-resumo { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; }
+.tabela-rolagem { overflow-x: auto; } /* no celular, a tabela rola dentro da própria caixa */
+.tabela { width: 100%; border-collapse: collapse; background: var(--superficie); }
+.tabela th, .tabela td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--borda); }
+.tabela thead th { color: var(--texto-2); font-size: 0.75rem; text-transform: uppercase; }
+#tabela-comparar td:last-child { color: var(--destaque); }
+
+/* ========== 7. FORMULÁRIOS E CONTA ========== */
+select, input, textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+input[type='checkbox'] { width: 1.2rem; min-height: 0; accent-color: var(--destaque); }
+.comparar-form .campo { width: 13rem; }
+
+.conta-caixa { max-width: 32rem; }
+.formulario { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.formulario-largo { grid-template-columns: 1fr 1fr; max-width: 48rem; } /* contato: 2 colunas */
+.campo-inteiro { grid-column: 1 / -1; } /* ocupa as 2 colunas */
+.campo-check label { display: flex; gap: 0.6rem; }
+.formulario .botao { justify-self: start; }
+
+/* Erros: texto + ícone ⚠ + borda vermelha no campo (não depende só da cor) */
+.erro { color: var(--erro); font-size: 0.85rem; margin: 0.3rem 0 0; }
+.erro:empty, .mensagem-form:empty { display: none; }
+.erro::before { content: '⚠ '; }
+[aria-invalid='true'] { border-color: var(--erro); }
+
+.mensagem-form { margin: 0 0 1rem; }
+.mensagem-form.sucesso, .mensagem-form.falha { padding: 0.75rem 1rem; border: 1px solid; border-radius: 10px; }
+.mensagem-form.sucesso { color: var(--sucesso); }
+.mensagem-form.falha { color: var(--erro); }
+
+.colecao { display: grid; gap: 0.5rem; padding: 0; list-style: none; }
+.colecao li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--borda); border-radius: 12px; }
+.colecao img { width: 2.5rem; }
+.colecao span { flex: 1; } /* o nome ocupa o espaço que sobrar */
+
+/* ========== 8. RODAPÉ, JANELA DE DETALHES E AVISO ========== */
+.rodape { margin-top: 3rem; padding: 3rem; border-top: 1px solid var(--borda); background: var(--superficie); }
+.rodape-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; max-width: 78rem; margin: 0 auto; }
+.rodape h2 { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--texto-2); }
+.rodape ul { padding: 0; list-style: none; }
+.rodape a { color: var(--texto); }
+.rodape-final { max-width: 78rem; margin: 2rem auto 0; color: var(--texto-2); font-size: 0.8rem; }
+
+.dialogo { width: min(46rem, 95vw); max-height: 92vh; }
+.dialogo::backdrop { background: rgba(3, 7, 14, 0.75); } /* fundo escurecido atrás da janela */
+.dialogo-fechar { position: absolute; top: 1rem; right: 1rem; }
+.dialogo-topo { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+.dialogo-topo img { border-radius: 50%; background: #03070e; }
+.dialogo h2 { font-size: 2.6rem; }
+
+/* Aviso rápido (toast): fica fora da tela até o JS adicionar a classe "visivel" */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 200%);
+  visibility: hidden;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  background: var(--texto);
+  color: var(--fundo);
+  transition: transform 0.3s, visibility 0.3s;
+}
+.aviso.visivel { transform: translate(-50%, 0); visibility: visible; }
+
+/* ========== 9. CELULAR E ANIMAÇÕES ========== */
+/* Telas até 960 px: o menu vira um botão que abre e fecha */
+@media (max-width: 960px) {
+  .topo { flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .menu-botao { display: inline-grid; order: 3; }
+  .topo-acoes { order: 2; }
+  .menu { order: 4; width: 100%; display: none; }
+  .menu.aberto { display: block; }
+  .menu ul { flex-direction: column; }
+  .painel-acessibilidade { right: 1rem; }
+  .rodape-grade { grid-template-columns: 1fr 1fr; }
+}
+
+/* Telas até 760 px (celular): tudo em uma coluna, o planeta primeiro */
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'cena' 'destinos' 'texto';
+    padding: 1rem;
+  }
+  .secao, .rodape { padding: 3rem 1rem; }
+  .cena { height: 82vw; }
+  .controles { gap: 0.3rem; }
+  .controles .botao-icone { width: 2.5rem; height: 2.5rem; }
+  .controles-separador { display: none; }
+  .formulario-largo, .rodape-grade, .dialogo-topo { grid-template-columns: 1fr; }
+  .painel-acessibilidade { width: auto; left: 1rem; }
+  .slide figcaption { position: static; max-width: none; border-radius: 0; }
+  .carrossel-controles { flex-wrap: wrap; }
+}
+
+/* "Reduzir animações" (opção do site): desliga transições e rolagem suave */
+:root.movimento-reduzido * { transition: none !important; scroll-behavior: auto !important; }

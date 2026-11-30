@@ -1,0 +1,449 @@
+<!doctype html>
+<!--
+  ============================================================================
+   OrbitalFlux  Projeto final de Desenvolvimento de Interfaces — 2/2026
+  ============================================================================
+-->
+<html lang="pt-BR" data-tema="escuro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OrbitalFlux — Explorador do Sistema Solar</title>
+    <meta name="description" content="Explorador interativo do Sistema Solar: planetas em 3D, dados da NASA, comparação e galeria." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+    <!-- Aplica o tema e o tamanho de fonte salvos ANTES de desenhar a página
+         (evita aquele "piscar" do tema escuro para o claro ao carregar). -->
+    <script>
+      try {
+        var temaSalvo = localStorage.getItem('of-tema');
+        if (temaSalvo) document.documentElement.dataset.tema = temaSalvo;
+        var fonteSalva = localStorage.getItem('of-fonte');
+        if (fonteSalva) document.documentElement.dataset.fonte = fonteSalva;
+      } catch (e) {
+        /* sem localStorage: usa o padrão */
+      }
+    </script>
+
+    <link rel="stylesheet" href="css/estilo.css" />
+
+    <!-- "Mapa de importação": diz ao navegador onde baixar o Three.js (biblioteca
+         de 3D). Usamos uma CDN (servidor público de bibliotecas), com a versão fixa. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <!-- Ícones em SVG, definidos uma vez e reutilizados com <use href="#nome">. -->
+    <svg class="icones" aria-hidden="true" focusable="false">
+      <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></symbol>
+      <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></symbol>
+      <symbol id="i-acess" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2" /><path d="M5 8.5l7 1.5 7-1.5M12 10v5M8.5 21l3.5-6 3.5 6" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+      <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+      <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-girar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></symbol>
+      <symbol id="i-centro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="1.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></symbol>
+      <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" /></symbol>
+      <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7Z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></symbol>
+      <symbol id="i-cubo" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9Z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></symbol>
+      <symbol id="i-trocar" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3" /></symbol>
+    </svg>
+
+    <!-- Link "pular para o conteúdo": o primeiro Tab da página cai aqui
+         (atalho para quem navega por teclado ou leitor de tela). -->
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- ===================== CABEÇALHO ===================== -->
+    <header class="topo">
+      <a class="marca" href="#inicio" aria-label="OrbitalFlux — voltar ao início">ORBITAL<span>FLUX</span>.</a>
+
+      <!-- Em telas pequenas, o menu vira um botão que abre/fecha a lista. -->
+      <button class="botao-icone menu-botao" type="button" aria-expanded="false" aria-controls="menu">
+        <svg><use href="#i-menu" /></svg><span class="sr">Abrir menu</span>
+      </button>
+
+      <nav id="menu" class="menu" aria-label="Navegação principal">
+        <ul>
+          <li><a href="#inicio">Início</a></li>
+          <li><a href="#planetas">Planetas</a></li>
+          <li><a href="#galeria">Galeria</a></li>
+          <li><a href="#comparar">Comparar</a></li>
+          <li><a href="#conta">Conta</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+
+      <div class="topo-acoes">
+        <!-- aria-pressed informa a leitores de tela se o botão está "ligado". -->
+        <button id="botao-tema" class="botao-icone" type="button" aria-pressed="false">
+          <svg class="so-escuro"><use href="#i-sol" /></svg>
+          <svg class="so-claro"><use href="#i-lua" /></svg>
+          <span class="sr">Ativar tema claro</span>
+        </button>
+        <button id="botao-acessibilidade" class="botao-icone" type="button" aria-expanded="false" aria-controls="painel-acessibilidade">
+          <svg><use href="#i-acess" /></svg><span class="sr">Opções de acessibilidade</span>
+        </button>
+      </div>
+
+      <!-- Painel de acessibilidade (abre pelo botão acima). -->
+      <div id="painel-acessibilidade" class="painel-acessibilidade" hidden>
+        <h2>Acessibilidade</h2>
+        <fieldset>
+          <legend>Tamanho do texto</legend>
+          <div class="grupo-botoes">
+            <button type="button" data-fonte="pequena" aria-pressed="false">A<span class="sr"> normal</span></button>
+            <button type="button" data-fonte="media" aria-pressed="false">A+<span class="sr"> maior</span></button>
+            <button type="button" data-fonte="grande" aria-pressed="false">A++<span class="sr"> bem maior</span></button>
+          </div>
+        </fieldset>
+        <label class="interruptor">
+          <input type="checkbox" id="opcao-movimento" />
+          <span>Reduzir animações</span>
+        </label>
+        <label class="interruptor">
+          <input type="checkbox" id="opcao-sem3d" />
+          <span>Desativar o 3D (modo imagem)</span>
+        </label>
+        <p class="dica">As escolhas ficam salvas neste navegador.</p>
+      </div>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <!-- ===================== INÍCIO + EXPLORADOR 3D ===================== -->
+      <section id="inicio" class="hero" aria-labelledby="titulo-site">
+        <div class="hero-texto">
+          <p class="sobretitulo">Explorador interativo do Sistema Solar</p>
+          <h1 id="titulo-site">OrbitalFlux</h1>
+          <p class="hero-intro">
+            Gire, aproxime e conheça os oito planetas. Os dados vêm da NASA; as imagens são ilustrações geradas
+            por computador a partir das características reais de cada mundo.
+          </p>
+          <div class="hero-botoes">
+            <a class="botao botao-principal" href="#destinos">Explorar</a>
+            <a class="botao botao-contorno" href="#planetas">Ver todos os planetas</a>
+          </div>
+
+          <!-- Informações do planeta que está no 3D. aria-live="polite" faz o
+               leitor de tela anunciar quando o planeta muda. -->
+          <article class="destaque" aria-live="polite" aria-atomic="true">
+            <p class="destaque-rotulo">Em destaque</p>
+            <h2 id="destaque-nome">Terra</h2>
+            <p class="etiqueta" id="destaque-tipo">Rochoso</p>
+            <p id="destaque-resumo">…</p>
+            <dl class="dados-rapidos" id="destaque-dados"></dl>
+            <div class="destaque-botoes">
+              <button class="botao botao-contorno" type="button" id="destaque-detalhes">
+                <svg><use href="#i-info" /></svg>Ver detalhes
+              </button>
+              <button class="botao botao-texto" type="button" id="destaque-salvar" aria-pressed="false">
+                <svg><use href="#i-estrela" /></svg><span>Salvar na coleção</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- A "janela" do 3D. O canvas é onde o Three.js desenha. -->
+        <div class="hero-cena">
+          <div class="cena" id="cena" role="region" aria-label="Planeta em 3D. Arraste para girar, role para aproximar; use as setas do teclado para trocar de planeta." tabindex="0">
+            <canvas id="canvas-3d" aria-hidden="true"></canvas>
+            <!-- Imagem usada quando o 3D está desligado ou indisponível. -->
+            <img id="cena-imagem" class="cena-imagem" alt="" hidden />
+            <!-- Mensagens de estado: carregando, erro, modo sem 3D. -->
+            <p id="cena-estado" class="cena-estado" role="status">Carregando a cena 3D…</p>
+          </div>
+
+          <!-- Controles equivalentes ao mouse (para teclado e telas de toque). -->
+          <div class="controles" role="toolbar" aria-label="Controles do planeta 3D">
+            <button class="botao-icone" type="button" id="btn-anterior"><svg><use href="#i-esq" /></svg><span class="sr">Planeta anterior</span></button>
+            <span class="controles-posicao" id="posicao">3 / 8</span>
+            <button class="botao-icone" type="button" id="btn-proximo"><svg><use href="#i-dir" /></svg><span class="sr">Próximo planeta</span></button>
+            <span class="controles-separador" aria-hidden="true"></span>
+            <button class="botao-icone" type="button" id="btn-afastar"><svg><use href="#i-menos" /></svg><span class="sr">Afastar</span></button>
+            <button class="botao-icone" type="button" id="btn-aproximar"><svg><use href="#i-mais" /></svg><span class="sr">Aproximar</span></button>
+            <button class="botao-icone" type="button" id="btn-girar"><svg><use href="#i-girar" /></svg><span class="sr">Girar a câmera</span></button>
+            <button class="botao-icone" type="button" id="btn-centralizar"><svg><use href="#i-centro" /></svg><span class="sr">Voltar à posição inicial</span></button>
+          </div>
+          <p class="dica controles-dica">Arraste para girar · role para aproximar · teclas ← → trocam de planeta</p>
+        </div>
+
+        <!-- Lista de destinos: escolher um planeta (indicador do selecionado). -->
+        <nav class="destinos" id="destinos" aria-label="Escolha um planeta" tabindex="-1">
+          <ol id="lista-destinos"></ol>
+          <p class="progresso" id="progresso" aria-live="polite"></p>
+        </nav>
+      </section>
+
+      <!-- ===================== PLANETAS (busca, abas, cards) ===================== -->
+      <section id="planetas" class="secao" aria-labelledby="titulo-planetas">
+        <header class="secao-cabecalho">
+          <p class="sobretitulo">Catálogo</p>
+          <h2 id="titulo-planetas">Os oito planetas</h2>
+          <p>Pesquise pelo nome (em português ou inglês) ou filtre pelo tipo.</p>
+        </header>
+
+        <div class="filtros">
+          <div class="campo-busca">
+            <label for="busca">Buscar planeta</label>
+            <div class="campo-busca-caixa">
+              <svg aria-hidden="true"><use href="#i-lupa" /></svg>
+              <input id="busca" type="search" placeholder="Ex.: Marte, Saturn…" autocomplete="off" aria-describedby="resultado-busca" />
+            </div>
+          </div>
+          <!-- Abas: role="tablist" + aria-selected (padrão de acessibilidade WAI-ARIA). -->
+          <div class="abas" role="tablist" aria-label="Filtrar por tipo">
+            <button role="tab" type="button" data-tipo="todos" aria-selected="true">Todos</button>
+            <button role="tab" type="button" data-tipo="rochoso" aria-selected="false" tabindex="-1">Rochosos</button>
+            <button role="tab" type="button" data-tipo="gasoso" aria-selected="false" tabindex="-1">Gigantes gasosos</button>
+            <button role="tab" type="button" data-tipo="gelo" aria-selected="false" tabindex="-1">Gigantes de gelo</button>
+          </div>
+        </div>
+
+        <p class="resultado-busca" id="resultado-busca" role="status"></p>
+        <ul class="grade-cards" id="grade-cards"></ul>
+        <!-- Estado vazio: aparece quando a busca não encontra nada. -->
+        <div class="vazio" id="estado-vazio" hidden>
+          <p><strong>Nenhum planeta encontrado.</strong></p>
+          <p>Confira a grafia ou tente outro nome, como “Júpiter” ou “Mars”.</p>
+          <button class="botao botao-contorno" type="button" id="limpar-busca">Limpar busca</button>
+        </div>
+      </section>
+
+      <!-- ===================== GALERIA (carrossel) ===================== -->
+      <section id="galeria" class="secao" aria-labelledby="titulo-galeria">
+        <header class="secao-cabecalho">
+          <p class="sobretitulo">Galeria</p>
+          <h2 id="titulo-galeria">Retratos do Sistema Solar</h2>
+          <p>Imagens com um fato científico em cada uma. As setas, os pontos e o botão de pausa controlam a passagem.</p>
+        </header>
+
+        <div class="carrossel" id="carrossel" aria-roledescription="carrossel" aria-label="Retratos do Sistema Solar">
+          <div class="carrossel-janela">
+            <ul class="carrossel-trilho" id="carrossel-trilho"></ul>
+          </div>
+          <div class="carrossel-controles">
+            <button class="botao-icone" type="button" id="carrossel-anterior"><svg><use href="#i-esq" /></svg><span class="sr">Imagem anterior</span></button>
+            <div class="carrossel-pontos" id="carrossel-pontos"></div>
+            <button class="botao-icone" type="button" id="carrossel-proximo"><svg><use href="#i-dir" /></svg><span class="sr">Próxima imagem</span></button>
+            <button class="botao-icone" type="button" id="carrossel-pausa" aria-pressed="false">
+              <svg class="icone-pausa"><use href="#i-pause" /></svg><svg class="icone-play"><use href="#i-play" /></svg>
+              <span class="sr">Pausar a passagem automática</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== COMPARAR ===================== -->
+      <section id="comparar" class="secao" aria-labelledby="titulo-comparar">
+        <header class="secao-cabecalho">
+          <p class="sobretitulo">Comparação</p>
+          <h2 id="titulo-comparar">Compare dois planetas</h2>
+          <p>Os valores usam sempre as mesmas unidades. A última coluna mostra quantas vezes um é maior que o outro.</p>
+        </header>
+
+        <form class="comparar-form" id="form-comparar">
+          <div class="campo">
+            <label for="planeta-a">Primeiro planeta</label>
+            <select id="planeta-a"></select>
+          </div>
+          <button class="botao-icone" type="button" id="comparar-trocar"><svg><use href="#i-trocar" /></svg><span class="sr">Trocar a ordem</span></button>
+          <div class="campo">
+            <label for="planeta-b">Segundo planeta</label>
+            <select id="planeta-b"></select>
+          </div>
+        </form>
+
+        <p class="comparar-resumo" id="comparar-resumo" aria-live="polite"></p>
+        <div class="tabela-rolagem">
+          <table class="tabela" id="tabela-comparar">
+            <caption class="sr">Comparação entre os planetas escolhidos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Medida</th>
+                <th scope="col" id="cabecalho-a">A</th>
+                <th scope="col" id="cabecalho-b">B</th>
+                <th scope="col">Relação</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="dica">
+          Temperatura não tem "relação em vezes": a escala Celsius tem valores negativos, então a diferença é mostrada
+          em graus. Nos gigantes gasosos, a temperatura é medida no nível de pressão de 1 bar, pois não há superfície.
+        </p>
+      </section>
+
+      <!-- ===================== CONTA (login / cadastro / coleção) ===================== -->
+      <section id="conta" class="secao" aria-labelledby="titulo-conta">
+        <header class="secao-cabecalho">
+          <p class="sobretitulo">Conta</p>
+          <h2 id="titulo-conta">Sua coleção de planetas</h2>
+          <p>A conta é opcional: serve para guardar os planetas favoritos. Tudo fica salvo apenas neste navegador.</p>
+        </header>
+
+        <!-- Visitante: abas Entrar / Criar conta -->
+        <div class="conta-caixa" id="conta-visitante">
+          <div class="abas" role="tablist" aria-label="Acesso à conta">
+            <button role="tab" type="button" id="aba-entrar" aria-selected="true" aria-controls="painel-entrar">Entrar</button>
+            <button role="tab" type="button" id="aba-cadastrar" aria-selected="false" aria-controls="painel-cadastrar" tabindex="-1">Criar conta</button>
+          </div>
+
+          <!-- novalidate: desliga as mensagens automáticas do navegador para
+               mostrarmos as nossas, mais claras, embaixo de cada campo. -->
+          <form id="painel-entrar" role="tabpanel" aria-labelledby="aba-entrar" class="formulario" novalidate>
+            <div class="campo">
+              <label for="entrar-email">E-mail</label>
+              <input id="entrar-email" name="email" type="email" autocomplete="email" aria-describedby="erro-entrar-email" />
+              <p class="erro" id="erro-entrar-email"></p>
+            </div>
+            <div class="campo">
+              <label for="entrar-senha">Senha</label>
+              <input id="entrar-senha" name="senha" type="password" autocomplete="current-password" aria-describedby="erro-entrar-senha" />
+              <p class="erro" id="erro-entrar-senha"></p>
+            </div>
+            <p class="mensagem-form" role="alert" id="msg-entrar"></p>
+            <button class="botao botao-principal" type="submit">Entrar</button>
+          </form>
+
+          <form id="painel-cadastrar" role="tabpanel" aria-labelledby="aba-cadastrar" class="formulario" novalidate hidden>
+            <div class="campo">
+              <label for="cad-nome">Nome</label>
+              <input id="cad-nome" name="nome" type="text" autocomplete="name" aria-describedby="erro-cad-nome" />
+              <p class="erro" id="erro-cad-nome"></p>
+            </div>
+            <div class="campo">
+              <label for="cad-email">E-mail</label>
+              <input id="cad-email" name="email" type="email" autocomplete="email" aria-describedby="erro-cad-email" />
+              <p class="erro" id="erro-cad-email"></p>
+            </div>
+            <div class="campo">
+              <label for="cad-senha">Senha</label>
+              <input id="cad-senha" name="senha" type="password" autocomplete="new-password" aria-describedby="dica-senha erro-cad-senha" />
+              <p class="dica" id="dica-senha">Pelo menos 8 caracteres, com letras e números.</p>
+              <p class="erro" id="erro-cad-senha"></p>
+            </div>
+            <div class="campo">
+              <label for="cad-confirmar">Confirme a senha</label>
+              <input id="cad-confirmar" name="confirmar" type="password" autocomplete="new-password" aria-describedby="erro-cad-confirmar" />
+              <p class="erro" id="erro-cad-confirmar"></p>
+            </div>
+            <div class="campo campo-check">
+              <label><input id="cad-aceite" name="aceite" type="checkbox" aria-describedby="erro-cad-aceite" /> Entendo que esta é uma conta de demonstração, salva só neste navegador.</label>
+              <p class="erro" id="erro-cad-aceite"></p>
+            </div>
+            <p class="mensagem-form" role="alert" id="msg-cadastrar"></p>
+            <button class="botao botao-principal" type="submit">Criar conta</button>
+          </form>
+        </div>
+
+        <!-- Usuário conectado: coleção de favoritos -->
+        <div class="conta-caixa" id="conta-usuario" hidden>
+          <p class="ola">Olá, <strong id="usuario-nome"></strong>!</p>
+          <h3>Minha coleção</h3>
+          <ul class="colecao" id="colecao"></ul>
+          <p class="dica" id="colecao-vazia">Sua coleção está vazia. Use o botão “Salvar” nos planetas para montá-la.</p>
+          <button class="botao botao-contorno" type="button" id="botao-sair">Sair da conta</button>
+        </div>
+      </section>
+
+      <!-- ===================== CONTATO ===================== -->
+      <section id="contato" class="secao" aria-labelledby="titulo-contato">
+        <header class="secao-cabecalho">
+          <p class="sobretitulo">Contato</p>
+          <h2 id="titulo-contato">Fale com o projeto</h2>
+          <p>Sugestões, correções de dados ou dúvidas. Todos os campos são obrigatórios.</p>
+        </header>
+
+        <form id="form-contato" class="formulario formulario-largo" novalidate>
+          <div class="campo">
+            <label for="contato-nome">Nome</label>
+            <input id="contato-nome" name="nome" type="text" autocomplete="name" aria-describedby="erro-contato-nome" />
+            <p class="erro" id="erro-contato-nome"></p>
+          </div>
+          <div class="campo">
+            <label for="contato-email">E-mail</label>
+            <input id="contato-email" name="email" type="email" autocomplete="email" aria-describedby="erro-contato-email" />
+            <p class="erro" id="erro-contato-email"></p>
+          </div>
+          <div class="campo campo-inteiro">
+            <label for="contato-mensagem">Mensagem</label>
+            <textarea id="contato-mensagem" name="mensagem" rows="5" aria-describedby="contador erro-contato-mensagem"></textarea>
+            <p class="dica" id="contador">0 / 500 caracteres</p>
+            <p class="erro" id="erro-contato-mensagem"></p>
+          </div>
+          <div class="campo-inteiro">
+            <p class="mensagem-form" role="status" id="msg-contato"></p>
+            <button class="botao botao-principal" type="submit">Enviar mensagem</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- ===================== RODAPÉ ===================== -->
+    <footer class="rodape">
+      <div class="rodape-grade">
+        <div>
+          <p class="marca">ORBITAL<span>FLUX</span>.</p>
+          <p>Explorador interativo do Sistema Solar — versão de apresentação.</p>
+        </div>
+        <nav aria-label="Links do rodapé">
+          <h2>Navegação</h2>
+          <ul>
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#planetas">Planetas</a></li>
+            <li><a href="#galeria">Galeria</a></li>
+            <li><a href="#comparar">Comparar</a></li>
+            <li><a href="#conta">Conta</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2>Fontes científicas</h2>
+          <ul>
+            <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">NASA — Planetary Fact Sheet</a></li>
+            <li><a href="https://science.nasa.gov/solar-system/" target="_blank" rel="noopener">NASA Science — Solar System</a></li>
+          </ul>
+          <p class="dica">Acesso em 19/11/2026.</p>
+        </div>
+        <div>
+          <h2>Projeto</h2>
+          <p>Desenvolvimento de Interfaces — 2/2026<br />Autoria: David Caldwell Bitu</p>
+          <p class="dica">
+            Imagens: ilustrações procedurais geradas pelo próprio projeto (não são fotografias). Fontes: Cormorant
+            Garamond e Space Grotesk (licença SIL OFL). 3D: Three.js (licença MIT).
+          </p>
+        </div>
+      </div>
+      <p class="rodape-final">© 2026 OrbitalFlux · projeto acadêmico sem fins comerciais · <a href="#inicio">voltar ao topo ↑</a></p>
+    </footer>
+
+    <!-- ===================== JANELA DE DETALHES ===================== -->
+    <!-- <dialog> é uma janela nativa do HTML: fecha com Esc e prende o foco. -->
+    <dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-titulo">
+      <button class="botao-icone dialogo-fechar" type="button" id="dialogo-fechar"><svg><use href="#i-fechar" /></svg><span class="sr">Fechar</span></button>
+      <div id="dialogo-conteudo"></div>
+    </dialog>
+
+    <!-- Avisos rápidos ("toast"), lidos por leitores de tela. -->
+    <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+    <!-- Scripts comuns, na ordem: dados → texturas → 3D → interface. -->
+    <script src="js/dados.js"></script>
+    <script src="js/texturas.js"></script>
+    <script src="js/cena3d.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
