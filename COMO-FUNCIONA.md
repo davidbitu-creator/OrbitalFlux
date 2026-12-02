@@ -1,4 +1,4 @@
-# Como funciona o OrbitalFlux (versão simples)
+# Como funciona o OrbitalFlux
 
 Guia para entender — e explicar — cada parte do site. Leia na ordem: do mais geral para o mais detalhado.
 
@@ -53,7 +53,7 @@ Cada arquivo cria variáveis "globais" que os seguintes usam: `PLANETAS`, `TIPOS
 
 ---
 
-## 4. HTML — a estrutura
+## 4. HTML — estrutura
 
 O `index.html` é dividido em blocos com `id`. O menu usa links como `href="#planetas"`, que fazem a página
 rolar até a seção com aquele `id`.
@@ -87,7 +87,7 @@ corrigir um número, basta mudar o `dados.js`.
 
 ---
 
-## 5. CSS — a aparência
+## 5. CSS — aparência
 
 O `estilo.css` tem cerca de 400 linhas e segue a ordem da página, de cima para baixo (o índice está no topo do
 arquivo). Você **não precisa explicar linha por linha**: o arquivo inteiro se apoia em **5 ideias**. Explique as
@@ -378,10 +378,3 @@ fundo opaco, e a "janela" do 3D é escura nos dois temas.
 O site detecta isso e mostra a imagem do planeta com uma mensagem. Todo o conteúdo continua disponível.
 
 ---
-
-## 13. Diferenças em relação à versão completa
-
-A versão completa tem uma jornada narrativa, oito minigames, o Sistema Solar inteiro em 3D com luas, texturas
-geradas na hora pela placa de vídeo e pós-processamento. Esta versão mantém a mesma identidade visual e os
-mesmos dados, mas foca na **apresentação dos planetas** e em atender aos requisitos com código curto e
-comentado.
